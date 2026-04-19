@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS_COMMAND | DARSHMEHAR_SINGH_INFRA</title>
+    <style>
+        :root {
+            --bg: #020204;
+            --panel: #0a0a0f;
+            --accent: #6366f1;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --text: #e2e8f0;
+            --dim: #475569;
+            --border: rgba(255, 255, 255, 0.05);
+            --glow: 0 0 20px rgba(99, 102, 241, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'JetBrains Mono', 'Inter', monospace; }
+        body { background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- SIDEBAR: SYSTEM IDENTITY --- */
+        aside {
+            width: 300px; background: var(--panel); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; padding: 40px 25px;
+        }
+        .brand { font-weight: 800; color: var(--accent); font-size: 1.1rem; margin-bottom: 50px; border-left: 3px solid var(--accent); padding-left: 15px; }
+        
+        .nav-item { 
+            color: var(--dim); text-decoration: none; font-size: 0.8rem; 
+            padding: 15px; cursor: pointer; border-radius: 8px; transition: 0.2s;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.03); color: var(--text); box-shadow: var(--glow); }
+        .nav-item::before { content: '>'; color: var(--accent); opacity: 0; }
+        .nav-item:hover::before, .nav-item.active::before { opacity: 1; }
+
+        /* --- AUTH BLOCK: DARSHMEHAR SINGH --- */
+        .auth-footer { margin-top: auto; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px solid var(--border); }
+        .auth-label { font-size: 0.6rem; color: var(--dim); letter-spacing: 2px; }
+        .auth-value { font-size: 0.9rem; font-weight: 700; color: var(--text); margin-top: 5px; text-transform: uppercase; }
+
+        /* --- MAIN VIEWPORT --- */
+        main { flex: 1; overflow-y: auto; padding: 50px; background: radial-gradient(circle at top right, #0a0a1a, transparent); }
+        
+        header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 60px; }
+        .sys-status { font-size: 0.7rem; color: var(--success); background: rgba(16, 185, 129, 0.1); padding: 5px 12px; border-radius: 4px; }
+
+        .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+        .module { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 30px; position: relative; overflow: hidden; }
+        .module::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--accent); opacity: 0; transition: 0.3s; }
+        .module:hover::after { opacity: 1; }
+
+        .span-2 { grid-column: span 2; }
+
+        /* --- FEATURE: TERMINAL --- */
+        #terminal { 
+            background: #000; border-radius: 12px; padding: 20px; height: 180px; 
+            overflow-y: auto; font-size: 0.8rem; line-height: 1.6; color: #10b981;
+            border: 1px solid #1a1a24;
+        }
+        .log-entry { margin-bottom: 4px; }
+        .log-entry span { color: var(--dim); }
+
+        /* --- FEATURE: LIVE PING MAP --- */
+        .map-box { height: 120px; border: 1px dashed #222; border-radius: 10px; position: relative; background: #050508; }
+        .pulse { 
+            position: absolute; width: 8px; height: 8px; background: var(--accent); 
+            border-radius: 50%; animation: pulse-ring 2s infinite; 
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.5); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { transform: scale(1.2); box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+            100% { transform: scale(0.5); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            background: var(--accent); color: white; border: none; padding: 10px 20px;
+            border-radius: 6px; cursor: pointer; font-size: 0.75rem; font-weight: 700;
+            transition: 0.3s; width: 100%; margin-top: 15px;
+        }
+        .btn:hover { filter: brightness(1.2); transform: translateY(-2px); }
+
+        .tab-view { display: none; }
+        .tab-view.active { display: block; animation: slideUp 0.5s ease; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="brand">OS_COMMAND_v4.2</div>
+        
+        <div class="nav-item active" onclick="switchTab('dashboard', this)">DASHBOARD_CORE</div>
+        <div class="nav-item" onclick="switchTab('library', this)">RESOURCE_HUB</div>
+        <div class="nav-item" onclick="switchTab('network', this)">NETWORK_TOPOLOGY</div>
+
+        <div class="auth-footer">
+            <div class="auth-label">SYSTEM_ROOT_USER</div>
+            <div class="auth-value">Darshmehar Singh</div>
+            <div style="font-size: 0.6rem; color: var(--success); margin-top: 8px;">● UPLINK_ENCRYPTED_2026</div>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <div>
+                <h1 style="font-size: 2.5rem; letter-spacing: -2px;">System_Infrastructure</h1>
+                <p style="color: var(--dim); font-size: 0.9rem;">Monitoring Public Robotics & Software Assets</p>
+            </div>
+            <div class="sys-status">LATENCY: <span id="ping">12</span>ms</div>
+        </header>
+
+        <div id="dashboard" class="tab-view active">
+            <div class="bento">
+                <div class="module span-2">
+                    <h3>Kernel_Logs</h3>
+                    <div id="terminal"></div>
+                </div>
+                <div class="module">
+                    <h3>Traffic_Volume</h3>
+                    <div style="font-size: 2.5rem; font-weight: 800; margin-top: 10px;">1.4GB<span style="font-size: 1rem; color: var(--dim);">/s</span></div>
+                    <button class="btn" onclick="addLog('TRAFFIC_OPTIMIZED')">OPTIMIZE_PATH</button>
+                </div>
+                <div class="module">
+                    <h3>Hardware_Link</h3>
+                    <div class="map-box">
+                        <div class="pulse" style="top: 20%; left: 40%;"></div>
+                        <div class="pulse" style="top: 70%; left: 10%;"></div>
+                    </div>
+                    <button class="btn" style="background: var(--warning);" onclick="addLog('NODE_RESET_INITIATED')">RESET_NODES</button>
+                </div>
+                <div class="module span-2">
+                    <h3>Core_Performance</h3>
+                    <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+                        <div><small style="color:var(--dim)">CPU</small><div style="font-size: 1.5rem;">12%</div></div>
+                        <div><small style="color:var(--dim)">RAM</small><div style="font-size: 1.5rem;">4.2GB</div></div>
+                        <div><small style="color:var(--dim)">UPTIME</small><div style="font-size: 1.5rem;">99.9%</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="library" class="tab-view">
+            <div class="module">
+                <h3>Public_Asset_Distribution</h3>
+                <div style="margin-top:20px;">
+                    <div style="padding: 15px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                        <span>LUNA_EYE_DRIVERS_V4.PKG</span>
+                        <button class="btn" style="width: auto; margin: 0;" onclick="addLog('DOWNLOAD_START: LUNA_PKG')">PULL_DATA</button>
+                    </div>
+                    <div style="padding: 15px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                        <span>ISAAC_SIM_ENV_PACK.ZIP</span>
+                        <button class="btn" style="width: auto; margin: 0;" onclick="addLog('DOWNLOAD_START: ISAAC_ENV')">PULL_DATA</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+
+        function addLog(msg) {
+            const time = new Date().toLocaleTimeString([], {hour12: false});
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span>[${time}]</span> >> ${msg}`;
+            terminal.prepend(entry);
+        }
+
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            el.classList.add('active');
+            addLog(`VIEW_CHANGED: ${tabId.toUpperCase()}`);
+        }
+
+        // Live Ping Simulation
+        setInterval(() => {
+            const p = Math.floor(Math.random() * 5) + 10;
+            document.getElementById('ping').innerText = p;
+        }, 2500);
+
+        // Welcome Sequence
+        window.onload = () => {
+            addLog('AUTHENTICATING_USER: DARSHMEHAR_SINGH...');
+            setTimeout(() => addLog('ACCESS_GRANTED_BY_ROOT'), 600);
+            setTimeout(() => addLog('SYSTEM_READY_FOR_PUBLIC_UPLINK'), 1200);
+        };
+    </script>
+</body>
+</html>
